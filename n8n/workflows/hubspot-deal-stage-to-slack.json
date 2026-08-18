@@ -68,7 +68,7 @@
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const STAGE_LABELS = {\n  appointmentscheduled: 'Appointment Scheduled',\n  qualifiedtobuy: 'Qualified to Buy',\n  presentationscheduled: 'Presentation Scheduled',\n  decisionmakerboughtin: 'Decision Maker Bought-In',\n  contractsent: 'Contract Sent',\n  closedwon: 'Closed Won',\n  closedlost: 'Closed Lost',\n};\nconst label = (s) => STAGE_LABELS[s] || s;\n\nconst staticData = $getWorkflowStaticData('node');\nif (!staticData.dealStages) staticData.dealStages = {};\n\nconst response = $input.first().json;\nconst deals = response.results || [];\n\nconst changes = [];\nfor (const deal of deals) {\n  const id = deal.id;\n  const stage = deal.properties.dealstage;\n  const name = deal.properties.dealname;\n  const prevStage = staticData.dealStages[id];\n\n  if (prevStage !== undefined && prevStage !== stage) {\n    changes.push({\n      json: {\n        dealId: id,\n        dealName: name,\n        fromStage: prevStage,\n        toStage: stage,\n        fromLabel: label(prevStage),\n        toLabel: label(stage),\n        amount: deal.properties.amount,\n        url: deal.url,\n      }\n    });\n  }\n  staticData.dealStages[id] = stage;\n}\n\nreturn changes;\n"
+        "jsCode": "const STAGE_META = {\n  appointmentscheduled:   { label: 'Appointment Scheduled',    emoji: '\ud83d\udcc5' },\n  qualifiedtobuy:         { label: 'Qualified to Buy',         emoji: '\u2705' },\n  presentationscheduled:  { label: 'Presentation Scheduled',   emoji: '\ud83c\udfa4' },\n  decisionmakerboughtin:  { label: 'Decision Maker Bought-In', emoji: '\ud83e\udd1d' },\n  contractsent:           { label: 'Contract Sent',            emoji: '\ud83d\udcdd' },\n  closedwon:              { label: 'Closed Won',               emoji: '\ud83c\udf89' },\n  closedlost:             { label: 'Closed Lost',              emoji: '\u274c' },\n};\nconst meta = (s) => STAGE_META[s] || { label: s, emoji: '\ud83d\udd39' };\n\nconst staticData = $getWorkflowStaticData('node');\nif (!staticData.dealStages) staticData.dealStages = {};\n\nconst response = $input.first().json;\nconst deals = response.results || [];\n\nconst changes = [];\nfor (const deal of deals) {\n  const id = deal.id;\n  const stage = deal.properties.dealstage;\n  const name = deal.properties.dealname;\n  const prevStage = staticData.dealStages[id];\n\n  if (prevStage !== undefined && prevStage !== stage) {\n    const fromMeta = meta(prevStage);\n    const toMeta = meta(stage);\n    changes.push({\n      json: {\n        dealId: id,\n        dealName: name,\n        fromStage: prevStage,\n        toStage: stage,\n        fromLabel: fromMeta.label,\n        fromEmoji: fromMeta.emoji,\n        toLabel: toMeta.label,\n        toEmoji: toMeta.emoji,\n        amount: deal.properties.amount,\n        url: deal.url,\n      }\n    });\n  }\n  staticData.dealStages[id] = stage;\n}\n\nreturn changes;\n"
       }
     },
     {
@@ -89,7 +89,7 @@
           "mode": "name",
           "value": "tiger-team-deals"
         },
-        "text": "=:bell: *{{$json.dealName}}* moved from *{{$json.fromLabel}}* \u2192 *{{$json.toLabel}}*\nAmount: ${{$json.amount}}\n<{{$json.url}}|View deal>",
+        "text": "={{$json.toEmoji}} *{{$json.dealName}}* moved stage\n{{$json.fromEmoji}} {{$json.fromLabel}}  \u2192  {{$json.toEmoji}} *{{$json.toLabel}}*\n\ud83d\udcb0 ${{$json.amount}}   \u2022   <{{$json.url}}|\ud83d\udd17 View deal>",
         "otherOptions": {}
       },
       "credentials": {
@@ -98,7 +98,7 @@
           "name": "Slack - Rev Ops"
         }
       },
-      "webhookId": "99dd67d8-66be-41fa-a666-e20939ca1fed"
+      "webhookId": "2c06fd34-91d7-40eb-8a69-92c32c349e85"
     }
   ],
   "connections": {
